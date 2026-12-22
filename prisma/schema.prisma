@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  Admin
+  Resource
+  Guest
+}
+
+enum Permission {
+  create
+  read
+  update
+  delete
+}
+
+enum Position {
+  Developer
+  Designer
+  CopyWriter
+  SocialMedia
+  Analytics
+  ProjectManager
+  Administrator
+}
+
+model Job {
+  id        Int      @id @default(autoincrement())
+  title     String
+  brief     Json
+  dueDate   DateTime
+  createdAt DateTime @default(now())
+
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  createdById Int
+  createdBy   Resource @relation("CreatedJobs", fields: [createdById], references: [id])
+  updatedAt   DateTime @updatedAt
+
+  resources Resource[] @relation("AssignedJobs")
+}
+
+model CustomerContact {
+  id        Int        @id @default(autoincrement())
+  firstName String
+  lastName  String
+  email     String     @unique
+  phone     String
+  customers Customer[]
+}
+
+model Customer {
+  id        Int             @id @default(autoincrement())
+  name      String
+  createdAt DateTime        @default(now())
+  contactId Int
+  updatedAt DateTime        @updatedAt
+  contact   CustomerContact @relation(fields: [contactId], references: [id])
+  jobs      Job[]
+}
+
+model Resource {
+  id           Int          @id @default(autoincrement())
+  firstName    String
+  middleName   String?
+  lastName     String
+  email        String       @unique
+  phone        String
+  picture      String?
+  role         Role         @default(Resource)
+  permission   Permission[]
+  position     Position?
+  startDate    DateTime?
+  createdJobs  Job[]        @relation("CreatedJobs")
+  assignedJobs Job[]        @relation("AssignedJobs")
+  updatedAt    DateTime     @updatedAt
+  isActive     Boolean
+}
