@@ -73,6 +73,7 @@ model Customer {
 
 model Resource {
   id           Int          @id @default(autoincrement())
+  authUserId   String?      @unique
   firstName    String
   middleName   String?
   lastName     String

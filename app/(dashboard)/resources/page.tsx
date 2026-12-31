@@ -1,5 +1,3 @@
-import { resources } from "@/lib/test-data/resources"
-import SectionHeader from "@/components/SectionHeader"
 import { type PageParams } from '@/lib/types'
 import {
     Card,
@@ -13,34 +11,22 @@ import noPicPlaceholder from '@/public/guessy-bear/jobs/user.png'
 import { Separator } from "@/components/ui/separator"
 import { Mail, Phone } from "lucide-react"
 import PageBody from "@/components/PageBody"
+import { GetResources } from "@/lib/queries/resources"
 
 export default async function page({ searchParams }: PageParams) {
     const search = (await searchParams)?.search?.trim().toLowerCase() || ''
-
-    const searchResouces = search ?
-        resources.filter(res =>
-            [
-                res.firstName,
-                res.lastName,
-                res.middleName,
-                res.position
-            ]
-                .join(" ")
-                .toLowerCase()
-                .includes(search)
-        ) :
-        resources
+    const resources = await GetResources(search)
 
     return (
         <PageBody
             title='Resources'
-            results={searchResouces.length}
+            results={resources.length}
             placeholder='Search Resources'
             query={search}
             isPadding
             isGrid
         >
-            {searchResouces.sort((a, b) => a.firstName.localeCompare(b.firstName)).map(res => (
+            {resources.map(res => (
                 <Card key={res.id} className="h-75">
                     <div className="rounded-full w-30 h-30 overflow-hidden relative mx-4">
                         <Image
@@ -58,7 +44,7 @@ export default async function page({ searchParams }: PageParams) {
                             {res.firstName} {res.middleName} {res.lastName}
                         </CardTitle>
                         <CardDescription className='font-roboto'>
-                            {res.position}
+                            {res.position ?? 'Guest'}
                         </CardDescription>
                     </CardHeader>
                     <Separator />
@@ -70,7 +56,7 @@ export default async function page({ searchParams }: PageParams) {
                             </p>
                             <p className="text-sm flex flex-row items-center gap-3">
                                 <span><Phone size={14} /></span>
-                                {res.phone}
+                                {res.phone ?? 'N/A'}
                             </p>
                         </div>
                     </CardContent>

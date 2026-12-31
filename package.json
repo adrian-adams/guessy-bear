@@ -10,6 +10,7 @@
     "noEmit": "npx tsc --noEmit",
     "prismaFormat": "npx prisma format",
     "prismaValidate": "npx prisma validate",
+    "prismaReset": "npx prisma migrate reset",
     "prismaMigrate": "npx prisma migrate dev --name init",
     "prismaGenerate": "npx prisma generate",
     "prismaSeed": "npx prisma db seed"
@@ -19,6 +20,7 @@
     "@blocknote/core": "^0.57.1",
     "@blocknote/react": "^0.57.1",
     "@blocknote/shadcn": "^0.57.1",
+    "@neon/auth": "^0.10.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "class-variance-authority": "^0.7.1",

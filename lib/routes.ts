@@ -1,12 +1,17 @@
 import { type Route } from "next";
+import slugify from 'slugify'
 
 export const routes = {
+    signUp: () => '/auth/sign-up' as Route,
+    signIn: () => '/auth/sign-in' as Route,
     home: () => '/' as Route,
     login: () => '/login' as Route,
     jobs: () => '/jobs' as Route,
-    brief: (slug: string) => `/jobs/${slug}` as Route,
+    brief: (title: string, id: number) => 
+        `/jobs/${slugify(title, { lower: true, strict: true })}-${id}` as Route,
     customers: () => '/customers' as Route,
-    cus: (slug: string) => `/customers/${slug}` as Route,
+    cus: (name: string, id: number) => 
+        `/customers/${slugify(name, { lower: true, strict: true })}-${id}` as Route,
     resources: () => '/resources'
 } as const
 

@@ -1,5 +1,4 @@
 import { type PageParams } from '@/lib/types'
-import { customers } from '@/lib/test-data/customers'
 import { Button } from "@/components/ui/button"
 import {
     Card,
@@ -9,26 +8,25 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import Link from 'next/link'
-import { getJobsWithRelations } from '@/lib/test-data/lookups'
 import PageBody from '@/components/PageBody'
-import { SearchShallowItems } from '@/actions/searchItems'
+import { GetCustomers } from '@/lib/queries/customers'
+import { routes } from '@/lib/routes'
+import { FormatDateTime } from '@/lib/dates'
 
 export default async function Customers({ searchParams }: PageParams) {
     const search = (await searchParams)?.search?.trim().toLowerCase() || ''
-    const searchCustomers = SearchShallowItems(customers, search, ['name'])
-    const jobs = getJobsWithRelations()
+    const customers = await GetCustomers(search)
 
     return (
         <PageBody
-            title='customers'
-            results={searchCustomers.length}
+            title='Customers'
+            results={customers.length}
             placeholder='Search customers'
             query={search}
             isPadding
         >
             <section className='grid grid-cols-4 gap-4'>
-                {searchCustomers.sort((a, b) => a.name.localeCompare(b.name)).map(acc => {
-                    const customerJobs = jobs.filter(job => job.customerId === acc.id)
+                {customers.map(acc => {
                     return (
                         <Card key={acc.id}>
                             <CardHeader>
@@ -36,13 +34,17 @@ export default async function Customers({ searchParams }: PageParams) {
                                     {acc.name}
                                 </CardTitle>
                                 <CardDescription className='font-roboto'>
-                                    {acc.createdAt}
-                                    <h4>Current Jobs: {customerJobs.length}</h4>
+                                    {FormatDateTime(acc.createdAt)}
+                                    <h4>Current Jobs: {acc._count.jobs}</h4>
                                 </CardDescription>
                             </CardHeader>
                             <CardFooter>
                                 <Button>
-                                    <Link href={`/customers/${acc.slug}`} prefetch>
+                                    <Link
+                                        href={routes.cus(acc.name, acc.id)}
+                                        prefetch
+                                        title={acc.name}
+                                    >
                                         View customer
                                     </Link>
                                 </Button>

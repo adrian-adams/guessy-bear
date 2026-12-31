@@ -1,9 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { format } from "date-fns"
+import { format, parseISO } from "date-fns"
 import { ChevronDownIcon } from "lucide-react"
-
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -12,8 +11,10 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 
-export default function DatePicker() {
-    const [date, setDate] = useState<Date>()
+export default function DatePicker({ defaultValue }: { defaultValue?: Date | string }) {
+    const [date, setDate] = useState<Date | undefined>(
+        typeof defaultValue === 'string' ? parseISO(defaultValue) : defaultValue
+    )
 
     return (
         <>

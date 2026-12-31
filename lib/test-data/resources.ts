@@ -12,7 +12,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=12",
     role: "Resource",
     position: "ProjectManager",
-    permissions: ["create", "read", "update", "delete"],
+    permission: ["create", "read", "update", "delete"],
     isActive: true
   },
   {
@@ -24,7 +24,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=47",
     role: "Resource",
     position: "Designer",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true
   },
   {
@@ -36,7 +36,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=13",
     role: "Resource",
     position: "Developer",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -48,7 +48,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=44",
     role: "Resource",
     position: "ProjectManager",
-    permissions: ["create", "read", "update", "delete"],
+    permission: ["create", "read", "update", "delete"],
     isActive: true 
   },
   {
@@ -60,7 +60,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=49",
     role: "Resource",
     position: "Designer",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -72,7 +72,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=11",
     role: "Resource",
     position: "Developer",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -84,7 +84,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=45",
     role: "Resource",
     position: "Designer",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -96,7 +96,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=32",
     role: "Resource",
     position: "ProjectManager",
-    permissions: ["create", "read", "update", "delete"],
+    permission: ["create", "read", "update", "delete"],
     isActive: true 
   },
   {
@@ -108,7 +108,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=14",
     role: "Resource",
     position: "Developer",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -120,7 +120,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=48",
     role: "Resource",
     position: "CopyWriter",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -132,7 +132,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=15",
     role: "Resource",
     position: "Developer",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -144,7 +144,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=46",
     role: "Resource",
     position: "ProjectManager",
-    permissions: ["create", "read", "update", "delete"],
+    permission: ["create", "read", "update", "delete"],
     isActive: true 
   },
   {
@@ -156,7 +156,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=43",
     role: "Resource",
     position: "SocialMedia",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -168,7 +168,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=16",
     role: "Guest",
     position: "Analytics",
-    permissions: ["read"],
+    permission: ["read"],
    isActive: true 
   },
   {
@@ -180,7 +180,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=41",
     role: "Guest",
     position: "CopyWriter",
-    permissions: ["read"],
+    permission: ["read"],
     isActive: true 
   },
   {
@@ -192,7 +192,7 @@ export const rawResources: Omit<Resource, 'slug'>[] = [
     picture: "https://i.pravatar.cc/300?img=50",
     role: "Admin",
     position: "Administrator",
-    permissions: ["create", "read", "update", "delete"],
+    permission: ["create", "read", "update", "delete"],
     isActive: true 
   },
 ];

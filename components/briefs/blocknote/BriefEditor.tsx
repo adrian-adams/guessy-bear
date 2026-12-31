@@ -8,11 +8,14 @@ import { cn } from 'cn'
 
 type BriefEditorProps = {
     onChange: (blocks: Block[]) => void
+    initialContent?: Block[]
     className?: string
 }
 
-export default function BriefEditor({ onChange, className }: BriefEditorProps) {
-    const editor = useCreateBlockNote()
+export default function BriefEditor({ onChange, initialContent, className }: BriefEditorProps) {
+    const editor = useCreateBlockNote({
+        initialContent: initialContent?.length ? initialContent : undefined
+    })
 
     return (
         <BlockNoteView

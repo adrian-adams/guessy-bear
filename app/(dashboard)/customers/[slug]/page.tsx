@@ -1,38 +1,28 @@
 import { notFound } from 'next/navigation'
-import { customers } from '@/lib/test-data/customers'
-import { getJobsWithRelations } from '@/lib/test-data/lookups'
 import * as T from '@/components/ui/table'
 import * as C from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import DueDate from '@/components/DueDate'
+import DueDate from '@/components/duedate/DueDate'
 import BackButton from '@/components/BackButton'
 import { routes } from '@/lib/routes'
 import { type PageParams } from '@/lib/types'
 import PageBody from '@/components/PageBody'
-import { SerachNestedItems } from '@/actions/searchItems'
 import ProfileToolTip from '@/components/ProfileToolTip'
+import { GetCustomerByID } from '@/lib/queries/customers'
+import { FormatDateTime } from '@/lib/dates'
 
-export default async function page({ params, searchParams }: PageParams) {
+export default async function SingleCustomer({ params, searchParams }: PageParams) {
     const { slug } = await params
     const search = (await searchParams)?.search?.trim().toLowerCase() || ''
 
-    const customer = customers.find(cus => cus.slug === slug)
+    const id = slug.split('-').pop()
+    const customer = await GetCustomerByID(Number(id), search)
 
     if (!customer) {
         notFound()
     }
-
-    const customerJobs = SerachNestedItems(
-        getJobsWithRelations().filter(job => job.customerId === customer.id),
-        search,
-        acc => [
-            acc.title,
-            acc.createdBy.firstName,
-            acc.createdBy.lastName,
-        ]
-    )
 
     return (
         <div className='p-4 flex flex-col gap-4'>
@@ -41,31 +31,17 @@ export default async function page({ params, searchParams }: PageParams) {
                 <BackButton href={routes.customers()} />
             </div>
             <Separator />
-            <section>
-                <h3>Details:</h3>
-                <T.Table>
-                    <T.TableHeader>
-                        <T.TableRow className='font-oswald'>
-                            <T.TableHead className='text-xl'>Acount added</T.TableHead>
-                            <T.TableHead className='text-xl'>Contact</T.TableHead>
-                            <T.TableHead className='text-xl'>Contact Email</T.TableHead>
-                            <T.TableHead className='text-xl'>Contact Number</T.TableHead>
-                        </T.TableRow>
-                    </T.TableHeader>
-                    <T.TableBody className='font-roboto'>
-                        <T.TableRow>
-                            <T.TableCell>{customer.createdAt}</T.TableCell>
-                            <T.TableCell>{customer.contact.firstName} {customer.contact.lastName}</T.TableCell>
-                            <T.TableCell>{customer.contact.email}</T.TableCell>
-                            <T.TableCell>{customer.contact.phone}</T.TableCell>
-                        </T.TableRow>
-                    </T.TableBody>
-                </T.Table>
-            </section>
+            <CustomerTable
+                firstName={customer.contact.firstName}
+                lastName={customer.contact.lastName}
+                email={customer.contact.email}
+                phone={customer.contact.phone}
+                {...customer}
+            />
             <Separator />
             <PageBody
                 title="Current Jobs"
-                results={customerJobs.length}
+                results={customer.jobs.length}
                 placeholder='Search Jobs or AMs'
                 query={search}
                 showTopMenu={false}
@@ -73,36 +49,65 @@ export default async function page({ params, searchParams }: PageParams) {
                 isPadding
                 className='min-h-0 flex-1'
             >
-                {customerJobs.map(job => (
-                    <C.Card key={job.id} className='h-80'>
-                        <C.CardHeader>
-                            <C.CardTitle className='font-roboto truncate pb-1'>{job.title}</C.CardTitle>
-                            <C.CardDescription className='flex flex-row items-center gap-4 p-2 bg-accent rounded-md'>
-                                <h4>customer Manager:</h4>
-                                <p className='text-sm pt-0.5'>{job.createdBy.firstName} {job.createdBy.lastName}</p>
-                            </C.CardDescription>
-                        </C.CardHeader>
-                        <C.CardContent className='flex flex-col gap-4 flex-1'>
-                            <div className='flex flex-col flex-1 space-y-4'>
-                                <h4>Resources:</h4>
-                                <div className='flex-1 flex flex-row items-center justify-center gap-4 overflow-x-scroll min-h-0'>
-                                    {job.resources.map(res => (
-                                        <ProfileToolTip key={res.id} {...res} />
-                                    ))}
-                                </div>
-                            </div>
-                            <DueDate dueDate={job.dueDate} />
-                        </C.CardContent>
-                        <C.CardFooter>
-                            <Button>
-                                <Link href={`/jobs/${job.slug}?tab=brief`}>
-                                    View Brief
-                                </Link>
-                            </Button>
-                        </C.CardFooter>
-                    </C.Card>
+                {customer.jobs.map(job => (
+                    <JobCard
+                        {...job}
+                        firstName={job.createdBy.firstName}
+                        lastName={job.createdBy.lastName}
+                        id={job.id}
+                    />
                 ))}
             </PageBody >
         </div>
+    )
+}
+
+function CustomerTable({ ...props }: { createdAt: Date, firstName: string, lastName: string, email: string, phone: string }) {
+    return (
+        <section>
+            <h3>Details:</h3>
+            <T.Table>
+                <T.TableHeader>
+                    <T.TableRow className='font-oswald'>
+                        <T.TableHead className='text-xl'>Acount added</T.TableHead>
+                        <T.TableHead className='text-xl'>Contact</T.TableHead>
+                        <T.TableHead className='text-xl'>Contact Email</T.TableHead>
+                        <T.TableHead className='text-xl'>Contact Number</T.TableHead>
+                    </T.TableRow>
+                </T.TableHeader>
+                <T.TableBody className='font-roboto'>
+                    <T.TableRow>
+                        <T.TableCell>{FormatDateTime(props.createdAt)}</T.TableCell>
+                        <T.TableCell>{props.firstName} {props.lastName}</T.TableCell>
+                        <T.TableCell>{props.email}</T.TableCell>
+                        <T.TableCell>{props.phone}</T.TableCell>
+                    </T.TableRow>
+                </T.TableBody>
+            </T.Table>
+        </section>
+    )
+}
+
+function JobCard({ ...props }: { id: number, title: string, firstName: string, lastName: string, dueDate: Date }) {
+    return (
+        <C.Card key={props.id}>
+            <C.CardHeader>
+                <C.CardTitle className='font-roboto truncate pb-1'>{props.title}</C.CardTitle>
+                <C.CardDescription className='flex flex-col items-center gap-4 p-2 bg-accent rounded-md'>
+                    <h4>Customer Manager:</h4>
+                    <p className='text-sm pt-0.5'>{props.firstName} {props.lastName}</p>
+                </C.CardDescription>
+            </C.CardHeader>
+            <C.CardContent>
+
+            </C.CardContent>
+            <C.CardFooter>
+                <Button>
+                    <Link href={routes.brief(props.title, props.id)}>
+                        View Brief
+                    </Link>
+                </Button>
+            </C.CardFooter>
+        </C.Card>
     )
 }
