@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import {
     Table,
@@ -10,37 +11,36 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { type PageParams } from '@/lib/types'
 import { ArrowRight } from 'lucide-react'
-import { getJobsWithRelations } from '@/lib/test-data/lookups'
-import DueDate from '@/components/DueDate'
+import DueDate from '@/components/duedate/DueDate'
 import PageBody from '@/components/PageBody'
 import { routes } from '@/lib/routes'
+import { JobsQuery } from '@/lib/queries/jobs'
+import Loading from '@/app/loading'
+import { GetCurrentResource } from "@/lib/current-resource";
+import { FormatDateTime } from '@/lib/dates'
 
 const tableHeader = [
     null, 'Account', 'Brief', 'Created By', 'Created At', 'Due Date'
 ]
 
-export default async function Jobs({ searchParams }: PageParams) {
-    const search = (await searchParams)?.search?.trim().toLowerCase() || ''
-    const jobs = getJobsWithRelations()
 
-    const searchedJobs = search ?
-        jobs.filter(job =>
-            [
-                job.title,
-                job.createdBy.firstName,
-                job.createdBy.lastName,
-                job.customer.name
-            ]
-                .join(" ")
-                .toLowerCase()
-                .includes(search)
-        ) :
-        jobs
+export default async function Jobs({ searchParams }: Pick<PageParams, 'searchParams'>) {
+
+    return (
+        <Suspense fallback={<Loading />}>
+            <JobsList searchParams={searchParams} />
+        </Suspense>
+    )
+}
+
+async function JobsList({ searchParams }: Pick<PageParams, 'searchParams'>) {
+    const search = (await searchParams)?.search?.trim().toLowerCase() || ''
+    const jobs = await JobsQuery(search)
 
     return (
         <PageBody
             title='Jobs'
-            results={searchedJobs.length}
+            results={jobs.length}
             placeholder='Search Accounts, Briefs or AMs'
             query={search}
         >
@@ -52,11 +52,10 @@ export default async function Jobs({ searchParams }: PageParams) {
                                 {header}
                             </TableHead>
                         ))}
-
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {searchedJobs.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(job => (
+                    {jobs.map(job => (
                         <TableRow key={job.id} className='font-roboto'>
                             <TableCell>
                                 <Checkbox />
@@ -65,7 +64,12 @@ export default async function Jobs({ searchParams }: PageParams) {
                                 {job.customer.name}
                             </TableCell>
                             <TableCell className='hover:text-accent hover:bg-foreground active:opacity-80 cursor-pointer hover:underline underline-offset-4'>
-                                <Link href={routes.brief(job.slug)} prefetch title={job.title} className='flex flex-row items-center gap-4'>
+                                <Link
+                                    href={routes.brief(job.title, job.id)}
+                                    prefetch
+                                    title={job.title}
+                                    className='flex flex-row items-center gap-4'
+                                >
                                     <ArrowRight size={18} />
                                     {job.title}
                                 </Link>
@@ -74,7 +78,7 @@ export default async function Jobs({ searchParams }: PageParams) {
                                 {job.createdBy.firstName} {job.createdBy.lastName}
                             </TableCell>
                             <TableCell>
-                                {job.createdAt}
+                                {FormatDateTime(job.createdAt)}
                             </TableCell>
                             <TableCell>
                                 <DueDate dueDate={job.dueDate} />

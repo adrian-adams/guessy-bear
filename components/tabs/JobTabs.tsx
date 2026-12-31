@@ -5,20 +5,18 @@ import { useRouter, usePathname } from 'next/navigation'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Separator } from "../ui/separator"
 import BackButton from "../BackButton"
-import { Button } from '@/components/ui/button'
-import { Pencil } from "lucide-react"
 
 type JobTabsProps = {
     currentTab: string
     brief: ReactNode
     assets: ReactNode
     chat: ReactNode
+    edit: ReactNode
 }
 
-export default function JobTabs({ currentTab, brief, assets, chat }: JobTabsProps) {
+export default function JobTabs({ currentTab, brief, assets, chat, edit }: JobTabsProps) {
     const router = useRouter()
     const pathname = usePathname()
-    const role = "Account Manager"
 
     function handleTabChange(tab: string) {
         router.replace(`${pathname}?tab=${tab}`, { scroll: false })
@@ -41,12 +39,7 @@ export default function JobTabs({ currentTab, brief, assets, chat }: JobTabsProp
                         </TabsTrigger>
                     ))}
                 </TabsList>
-                {role === "Account Manager" &&
-                    <Button>
-                        <Pencil />
-                        Edit brief
-                    </Button>
-                }
+                {edit}
             </div>
             <Separator />
             {jobTabs.map(job => (

@@ -18,7 +18,7 @@ export function SearchShallowItems<T>(
     ))
 }
 
-export function SerachNestedItems<T>(
+export function SearchNestedItems<T>(
     items: T[],
     query: string,
     getValues: (item: T) => unknown[]
@@ -27,14 +27,14 @@ export function SerachNestedItems<T>(
         return items
     }
 
-     const search = query.toLowerCase()
+    const search = query.toLowerCase()
 
-     return items.filter(item => (
-        getValues(item)
-            .join(" ")
-            .toLowerCase()
-            .includes(search)
-     ))
+    return items.filter(item => (
+    getValues(item)
+        .join(" ")
+        .toLowerCase()
+        .includes(search)
+    ))
 }
 
 

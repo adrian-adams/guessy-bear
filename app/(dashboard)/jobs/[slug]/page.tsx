@@ -3,7 +3,13 @@ import JobTabs from '@/components/tabs/JobTabs'
 import BriefTab from '@/components/tabs/BriefTab'
 import AssetTab from '@/components/tabs/AssetTab'
 import ChatTab from '@/components/tabs/ChatTab'
-import { getJobsWithRelations } from '@/lib/test-data/lookups'
+import { GetJobWithID } from '@/lib/queries/jobs'
+import { routes } from '@/lib/routes'
+import { type Route } from 'next'
+import EditBriefButton from "@/components/briefs/EditBriefButton"
+import { prisma } from '@/lib/prisma'
+import BriefDialog from '@/components/briefs/BriefDialog'
+import { BriefInput } from '@/actions/jobs'
 
 const validTabs = ['brief', 'assets', 'chat']
 
@@ -18,30 +24,40 @@ export default async function page({
     const { tab } = await searchParams
 
     const currentTab = tab && validTabs.includes(tab) ? tab : 'brief'
-    const jobs = getJobsWithRelations()
-
     const id = slug.split('-').pop()
-    const job = jobs.find(job => String(job.id) === id)
+    const job = await GetJobWithID(Number(id))
 
     if (!job) {
         return notFound()
     }
 
-    if (slug !== job.slug) {
-        redirect(`/jobs/${job.slug}?tab=${currentTab}`)
+    const jobToEdit: BriefInput & { id: number } = {
+        id: job.id,
+        title: job.title,
+        customerId: job.customerId,
+        resourceIds: job.resources.map(res => res.id),
+        dueDate: job.dueDate,
+        brief: job.brief as BriefInput['brief']
     }
 
-    const briefTab = (
-        <BriefTab
-            title={job.title}
-            customer={job.customer}
-            createdBy={job.createdBy}
-            createdAt={job.createdAt}
-            dueDate={job.dueDate}
-            brief={job.brief}
-            resources={job.resources}
-        />
-    )
+    const [resources, customers] = await Promise.all([
+        prisma.resource.findMany({
+            select: { id: true, firstName: true, lastName: true, position: true },
+            orderBy: { firstName: 'asc' }
+        }),
+        prisma.customer.findMany({
+            select: { id: true, name: true },
+            orderBy: { name: 'asc' }
+        })
+    ])
+
+    const correctUrl = routes.brief(job.title, job.id)
+
+    if (`/jobs/${slug}` !== correctUrl) {
+        redirect(tab ? `${correctUrl}?tab=${currentTab}` as Route : correctUrl)
+    }
+
+    const briefTab = (<BriefTab {...job} />)
     const assetTab = (<AssetTab />)
     const chatTab = (<ChatTab />)
 
@@ -51,6 +67,7 @@ export default async function page({
             brief={briefTab}
             assets={assetTab}
             chat={chatTab}
+            edit={<BriefDialog job={jobToEdit} resources={resources} customers={customers} />}
         />
     )
 }

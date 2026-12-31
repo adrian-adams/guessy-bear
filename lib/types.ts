@@ -19,29 +19,6 @@ export const PositionSchema = z.enum([
 export type Position = z.infer<typeof PositionSchema>
 
 /* ==========================================================================
-ACCOUNT
-========================================================================== */
-
-// export const AccountSchemaBase = z.object({
-//   id: z.number(), 
-//   name: z.string(),
-//   contact: z.object({
-//     firstName: z.string(),
-//     lastName: z.string(),
-//     email: z.email(),
-//     phone: z.string()
-//   }),
-//   createdAt: z.string()
-// })
-
-// export const AccountSchema = AccountSchemaBase.transform((data) => ({
-//   ...data,
-//   slug: makeSlug(data.name, String(data.id))
-// }))
-
-// export type Account = z.infer<typeof AccountSchema>
-
-/* ==========================================================================
 CUSTOMER
 ========================================================================== */
 
@@ -93,7 +70,7 @@ RESOURCE
 ========================================================================== */
 
 export const ResourceSchemaBase = z.object({
-  id: z.number().or(z.string()),
+  id: z.number(),
   firstName: z.string(),
   middleName: z.string().nullish(),
   lastName: z.string(),
@@ -102,7 +79,7 @@ export const ResourceSchemaBase = z.object({
   picture: z.string().nullish(),
   role: RoleSchema,
   position: PositionSchema.nullish(),
-  permissions: z.array(PermissionSchema),
+  permission: z.array(PermissionSchema),
   startDate: z.string().nullish(),
   isActive: z.boolean().default(true),
   updatedAt: z.coerce.date().optional()

@@ -2,43 +2,92 @@
 
 import { revalidatePath } from 'next/cache'
 import type { Block } from '@blocknote/core'
-import { jobs } from '@/lib/test-data/jobs'
-import { resources } from '@/lib/test-data/resources'
-import { customers } from '@/lib/test-data/customers'
-import { type JobWithRelations } from '@/lib/types'
-import { makeSlug } from '@/lib/types'
 import { isBriefEmpty } from '@/lib/brief'
+import { prisma } from '@/lib/prisma'
+import { auth } from '@/lib/auth/server'
+ 
+export type BriefInput = {
+    title: string
+    customerId: number
+    resourceIds: number[]
+    dueDate: string | Date // "2026-12-31"
+    brief: Block[]
+}
 
-type NewJobInputProps = 
-    Pick<JobWithRelations, 
-        'title' |
-        'customerId' |
-        'resourceIds' |
-        'dueDate' 
-    > & { brief: Block[] }
-
-export async function createJob({ title, customerId, resourceIds, dueDate, brief }: NewJobInputProps) {
-    const id = jobs.length + 1
-    const accountExists = customers.some((account) => account.id === customerId)
-    const cleanTitle = title.trim()
-    const resourcesAreValid = 
-        resourceIds.length > 0 && resourceIds.every(id => resources.some(res => res.id === id))
-
-    if (!cleanTitle || !resourcesAreValid || !accountExists || isBriefEmpty(brief)) {
-        return
+async function GetEditor() {
+    const { data: session } = await auth.getSession()
+    if (!session?.user) {
+        return null
     }
 
-    jobs.push({
-        slug: makeSlug(cleanTitle, String(id)),
-        id, 
-        title: cleanTitle,
-        brief,
-        customerId,
-        resourceIds: resourceIds,
-        createdById: 5,
-        dueDate,
-        createdAt: new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' })
+    const resource = await prisma.resource.findUnique({
+        where: { authUserId: session.user.id }
+    })
+
+    if(!resource || resource.role === 'Guest') {
+        return null
+    }
+
+    return resource
+}
+
+function isValid({ title, resourceIds, dueDate, brief }: BriefInput) {
+    return (
+        title.trim() !== '' && 
+        resourceIds.length > 0 && 
+        dueDate !== '' &&
+        !isBriefEmpty(brief)
+    )
+}
+
+export async function createJob(input: BriefInput) {
+    const editor = await GetEditor()
+
+    if (!editor) {
+        return { error: 'You are not allowed to create briefs' }
+    }
+
+    if (!isValid(input)) {
+        return { error: 'Please fill in all fields' }
+    }
+
+    await prisma.job.create({
+        data: {
+            title: input.title.trim(),
+            brief: JSON.parse(JSON.stringify(input.brief)),
+            dueDate: new Date(input.dueDate),
+            customer: { connect: { id: input.customerId } },
+            createdBy: { connect: { id: editor.id } },
+            resources: { connect: input.resourceIds.map((id) => ({ id })) },
+        }
     })
 
     revalidatePath('/', 'layout')
+    return { error: null }
+}
+
+export async function updateJob(jobId: number, input: BriefInput) {
+    const editor = await GetEditor()
+
+    if (!editor) {
+        return { error: 'You are not allowed to edit briefs' }
+    }
+
+    if (!isValid(input)) {
+        return { error: 'Please fill in all fields' }
+    }
+
+    await prisma.job.update({
+        where: { id: jobId },
+        data: {
+            title: input.title.trim(),
+            brief: JSON.parse(JSON.stringify(input.brief)),
+            dueDate: new Date(input.dueDate),
+            customer: { connect: { id: input.customerId } },
+            resources: { set: input.resourceIds.map((id) => ({ id })) },
+        },
+    })
+
+    revalidatePath('/', 'layout')
+    return { error: null }
 }

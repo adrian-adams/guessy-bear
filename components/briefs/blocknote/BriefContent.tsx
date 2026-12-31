@@ -10,6 +10,6 @@ export default function BriefContent({ brief }: { brief: string | Block[] }) {
         return <p>{brief}</p>
     }
     return (
-        <BriefViewer blocks={brief} />
+        <BriefViewer key={JSON.stringify(brief)} blocks={brief} />
     )
 }
